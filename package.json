@@ -8,6 +8,7 @@
     "build": "npm run assemble && node carl/scripts/build.mjs deck.src.html dist/index.html && node scripts/validate.mjs",
     "test": "node scripts/validate.mjs",
     "test:carl": "node carl/scripts/selftest.mjs",
+    "test:visual": "node scripts/visual-test.mjs",
     "shots": "node carl/scripts/shoot.mjs dist/index.html shots"
   }
 }

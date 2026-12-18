@@ -102,6 +102,7 @@ body.presenter #pv{display:grid;grid-template-columns:2fr 1fr;gap:40px;padding:4
 #pv .now{font:500 40px/1.25 var(--text)}#pv .notes-v{font:28px/1.6 var(--text);white-space:pre-wrap;margin-top:24px;overflow:auto;max-height:72vh}
 #pv .side{border-left:1px solid #333;padding-left:32px;font:24px/1.5 var(--mono);color:#a4abb8}
 #pv .clock{font:500 64px var(--mono);color:var(--accent)}
+.math{font-family:var(--mono);font-size:36px;font-weight:600;line-height:1.4;margin:22px 0 0;max-width:1120px}
 /* OrbitSim mobile controls · outside CS-1 slide canvas */
 #mobilebar{display:none}
 #license-link{position:fixed;right:12px;top:12px;z-index:11;color:#f4efe6;background:rgba(12,13,15,.72);font:16px var(--text);padding:6px 8px;text-decoration:none;pointer-events:auto}
@@ -111,6 +112,8 @@ body.presenter #pv{display:grid;grid-template-columns:2fr 1fr;gap:40px;padding:4
   #mobilebar button{width:52px;height:52px;border:1px solid #666;background:#15171b;color:#f4efe6;font:500 25px var(--text);padding:0;touch-action:manipulation}
   #mobilebar button:active{background:var(--accent);color:#151412}
   #mb-count{font:500 16px var(--mono);color:#f4efe6;min-width:46px;text-align:center}
+  #toast{display:none}
+  .lbl{font-size:28px}
   .src,#counter{bottom:240px}
   #toast{bottom:100px;font-size:18px;max-width:90vw;white-space:normal;text-align:center}
 }
@@ -140,51 +143,58 @@ body.presenter #pv{display:grid;grid-template-columns:2fr 1fr;gap:40px;padding:4
 </section>
 
 <section class="slide" data-scene="orbit" data-world="void" data-layout="TL">
-  <h2>Орбита — это<br>скорость.</h2>
-  <p class="sub">Недостаточно набрать высоту. Нужна поперечная скорость, при которой падение превращается в движение вокруг Земли.</p>
-  <p class="src">Модель двух тел: v = √(μ/r) · сцена рассчитывает движение по эллипсу</p>
-  <aside class="notes">Кеплер описал геометрию орбит, Ньютон связал её с силами. На сцене Земля находится в фокусе эллипса, а спутник движется неравномерно: у перицентра быстрее, у апоцентра медленнее. Формула круговой скорости — только частный случай. OrbitSim дополнительно рассчитывает активный участок выведения.</aside>
+  <h2>7,79 км/с.<br>Не высота — скорость.</h2>
+  <p class="sub">Для круговой орбиты высотой 200 км гравитация задаёт необходимую скорость. Чем больше радиус, тем меньше круговая скорость.</p>
+  <p class="math">v = √(μ/r) = 7,79 км/с<br>T = 2π√(a³/μ) ≈ 88,4 мин</p>
+  <p class="src">Расчёт для r = R + 200 км · модельное время сцены ×200</p>
+  <aside class="notes">Для круговой орбиты высотой 200 км радиус равен 6571 км. Подстановка в формулу даёт скорость около 7,79 километра в секунду и период примерно 88,4 минуты. Сцена использует именно эти радиус и скорость, а время ускорено в 200 раз. Это модель двух тел без атмосферы и возмущений.</aside>
 </section>
 
 <section class="slide" data-scene="rocket" data-world="studio" data-layout="TL" data-beats="2">
   <h2 class="s">Ракета становится<br>легче.</h2>
-  <p class="sub">Тяга разгоняет ракету, а расход топлива меняет массу. Отработавшая ступень отделяется — продолжать разгон сухую конструкцию невыгодно.</p>
-  <p class="src">Δv = g₀Isp·ln(m₀/mf) — идеальный бюджет, не гарантия орбиты</p>
+  <p class="sub">Тяга разгоняет ракету, а расход топлива меняет массу. Отделение ступени убирает конструкцию из дальнейшего разгона.</p>
+  <p class="math">Δv = g₀Isp·ln(m₀/mf)<br>dm/dt = −T_vac/(g₀Isp_vac)</p>
+  <p class="src">Сцена — схема ступеней, не чертёж носителя · внешние силы считаются отдельно</p>
   <aside class="notes">Формула Циолковского связывает скорость и массовое отношение, но не учитывает всю реальную траекторию. В модели масса уменьшается на каждом шаге. При выработке топлива фиксируется событие, затем сухая ступень отделяется. Следующий участок считается уже с новой массой.</aside>
 </section>
 
 <section class="slide" data-scene="atmosphere" data-world="dusk" data-layout="TL">
   <h2>Атмосфера<br>тормозит.</h2>
-  <p class="sub">Плотность убывает с высотой. Сопротивление зависит от скорости относительно воздуха, а не просто от инерциальной скорости.</p>
-  <p class="src">ρ = ρ₀e^(−h/H) · q = ½ρv² · Cd и S приняты постоянными</p>
-  <aside class="notes">Земля и атмосфера в модели вращаются вместе. Поэтому неподвижная на старте ракета не получает ложного аэродинамического сопротивления. Экспоненциальная атмосфера и постоянные коэффициенты — осознанные упрощения. Они подходят для наглядной модели, но не заменяют полный аэродинамический паспорт носителя.</aside>
+  <p class="sub">Плотность убывает экспоненциально. Сопротивление зависит от скорости относительно воздуха и направлено против неё.</p>
+  <p class="math">ρ/ρ₀ = e^(−h/H), H = 8,5 км<br>q = ½ρ|v_air|² · F_D ∝ ρ|v_air|²<br>N(10/20/30 км) = 154 / 48 / 15</p>
+  <p class="src">N = round(500ρ/ρ₀) для 10/20/30 км · оболочки не в масштабе · Cd, S постоянны</p>
+  <aside class="notes">Число частиц на каждой оболочке пропорционально экспоненциальной плотности. Для высот 10, 20 и 30 километров отношения плотности к приземной примерно 0,308, 0,095 и 0,029. Радиусы оболочек не передают реальный масштаб высоты — атмосфера утолщена для визуализации, а численное кодирование относится именно к количеству точек.</aside>
 </section>
 
 <section class="slide" data-scene="integrator" data-world="night" data-layout="TL">
-  <h2>Шаг<br>подстраивается.</h2>
-  <p class="sub">Дорманд—Принс 5(4) сравнивает два приближения. Сложный участок — мелкий шаг, гладкий — больший.</p>
-  <p class="src">Контролируется локальная ошибка · глобальная точность не гарантируется</p>
-  <aside class="notes">Один и тот же набор стадий даёт решения пятого и четвёртого порядков. Их разность оценивает локальную ошибку. Возле событий шаг дополнительно ограничивается и при большом перескоке откатывается. Это улучшает воспроизводимость, но не является точным поиском корня события или доказательством глобальной точности.</aside>
+  <h2>Метод считает<br>свои шаги.</h2>
+  <p class="sub">На сцене решается осциллятор. Линия — sin(t), точки — принятые шаги DOPRI 5(4), а не декоративная сетка.</p>
+  <p class="math">x″ + x = 0 · E ≈ ‖y₅−y₄‖<br>h_new = 0,9h·E^(−1/5)</p>
+  <p class="src">Демонстрация на x″+x=0, не запуск OrbitSim · rtol = 10⁻⁵ · локальная ошибка ≠ глобальная</p>
+  <aside class="notes">Здесь выполняется настоящий метод Дорманда—Принса 5(4) для уравнения x″ + x = 0. Гладкая линия — аналитический синус, а каждая точка — принятый численный шаг. Демонстрационный относительный допуск 10⁻⁵ выбран для наглядности и не совпадает с настройкой OrbitSim 10⁻⁹. Локальная оценка ошибки управляет шагом, но не доказывает глобальную точность.</aside>
 </section>
 
 <section class="slide" data-scene="optimizer" data-world="poster" data-paint="mint" data-layout="TL" data-beats="2">
   <h2 class="s">576 пусков.<br>Затем — уточнение.</h2>
-  <p class="sub">Сетка 24×24 исследует скорость и угол разворота. Затем Нелдер—Мид уточняет лучшие допустимые точки.</p>
-  <p class="src">Схема алгоритма, не карта результатов · глобальный оптимум не доказан</p>
+  <p class="sub">Сетка исследует скорость и угол разворота. Нелдер—Мид уточняет лучшие допустимые точки по значениям функции.</p>
+  <p class="math">max m_fuel при |h_a−h*| ≤ 5 км<br>и |h_p−h*| ≤ 5 км · q_max ≤ q_lim (если задан)</p>
+  <p class="src">24×24 = 576 оценок · схема алгоритма, не карта результатов · глобальный оптимум не доказан</p>
   <aside class="notes">Каждая точка сетки означает полный модельный пуск. По умолчанию сетка содержит 576 вариантов. До пяти лучших допустимых точек и исходная конфигурация становятся стартами локального поиска. Цвета здесь не показывают выдуманные значения целевой функции: это схема алгоритма, а не численный отчёт.</aside>
 </section>
 
 <section class="slide" data-scene="molniya" data-world="void" data-layout="TL">
   <h2>Около 12 часов.<br>63,4°.</h2>
-  <p class="sub">«Молния» дольше движется у апогея. Критическое наклонение обнуляет первый усреднённый дрейф аргумента перигея.</p>
-  <p class="src">Пресет: половина звёздных суток · J₂ рассчитывается аналитически</p>
-  <aside class="notes">Высокоэллиптическая орбита полезна для высоких широт. Спутник не зависает — он замедляется у апогея по закону площадей. Наклонение 63,4349 градуса обнуляет первый усреднённый член дрейфа аргумента перигея, но не прецессию узла. В OrbitSim J2 не добавлен в интегрируемые силы.</aside>
+  <p class="sub">Большая полуось задаёт период, эксцентриситет — вытянутость, наклонение — ориентацию. Время в апогее больше по закону площадей.</p>
+  <p class="math">a = 26 562 км · e = 0,7375<br>i = 63,4349° · 5cos²i − 1 = 0</p>
+  <p class="src">T = 43 082 с · время сцены ×1000 · J₂ аналитически, не в интегрируемых силах</p>
+  <aside class="notes">Пресет Молнии имеет большую полуось около 26 562 километров, эксцентриситет 0,7375 и наклонение 63,4349 градуса. Сцена сохраняет отношение радиусов орбиты к радиусу Земли и решает уравнение Кеплера; время ускорено в тысячу раз. Наклонение обнуляет первый усреднённый член дрейфа аргумента перигея, но не прецессию узла.</aside>
 </section>
 
 <section class="slide" data-scene="architecture" data-world="studio" data-layout="TL">
   <h2>Одно ядро.<br>Три взгляда.</h2>
-  <p class="sub">Rust отвечает за расчёт. 2D вызывает ядро напрямую, Unreal — через C ABI. CSV и SVG сохраняют проверяемые результаты.</p>
-  <p class="src">rlib · cdylib · staticlib · C ABI v9 · 2D ≠ трёхмерная физика</p>
+  <p class="sub">Rust хранит полное состояние и выполняет расчёт. Клиенты получают одни данные через прямой вызов или C ABI.</p>
+  <p class="math">y = [x, y, vx, vy, m, Δv_spent]<br>2D динамика → 2D / 3D отображение</p>
+  <p class="src">rlib · cdylib · staticlib · C ABI v9 · CSV + 6 SVG · 3D ≠ трёхмерная физика</p>
   <aside class="notes">Двухмерный клиент на macroquad использует Rust-библиотеку напрямую. Unreal получает телеметрию через C ABI версии 9. Отчёты формируют CSV и шесть SVG-графиков. Все клиенты используют одну расчётную логику, но трёхмерная сцена остаётся визуализацией плоской динамики.</aside>
 </section>
 
@@ -246,16 +256,15 @@ body.presenter #pv{display:grid;grid-template-columns:2fr 1fr;gap:40px;padding:4
 </script> -->
 
 <script type="text/scene" data-name="orbit">
-(K,o)=>{const T=K.THREE,g=new T.Group(),focus=new T.Vector3(4,-1,0),a=10,e=.55,p=a*(1-e*e);
-  const earth=K.mesh(new T.SphereGeometry(4,64,40),K.std('#315B78',.78,.05));earth.position.copy(focus);g.add(earth);
-  const wire=new T.Mesh(new T.SphereGeometry(4.025,32,20),new T.MeshBasicMaterial({color:0x9fd8e8,wireframe:true,transparent:true,opacity:.12}));wire.position.copy(focus);g.add(wire);
+(K,o)=>{const T=K.THREE,g=new T.Group(),focus=new T.Vector3(4,-1,0),R=4,r=R*(6371+200)/6371,a=6571,mu=398600.4418,period=2*Math.PI*Math.sqrt(a*a*a/mu),speed=Math.sqrt(mu/a);
+  const earth=K.mesh(new T.SphereGeometry(R,64,40),K.std('#315B78',.78,.05));earth.position.copy(focus);g.add(earth);
+  const wire=new T.Mesh(new T.SphereGeometry(R*1.006,32,20),new T.MeshBasicMaterial({color:0x9fd8e8,wireframe:true,transparent:true,opacity:.12}));wire.position.copy(focus);g.add(wire);
   const halo=K.glow('#7DC8E8',11);halo.position.copy(focus);halo.material.opacity=.16;g.add(halo);
-  const orbit=new T.Group();orbit.position.copy(focus);orbit.rotation.z=.18;g.add(orbit);
-  const pts=[];for(let i=0;i<=360;i++){const n=i/360*Math.PI*2,r=p/(1+e*Math.cos(n));pts.push(new T.Vector3(r*Math.cos(n),r*Math.sin(n),0))}
-  orbit.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:K.ACC,transparent:true,opacity:.9})));
-  const sat=K.mesh(new T.SphereGeometry(.22,18,12),K.flat('#FFF1B8'));orbit.add(sat);const sg=K.glow('#FFD36A',1.7);orbit.add(sg);
-  function state(M){let E=M;for(let j=0;j<6;j++)E=M+e*Math.sin(E);const n=2*Math.atan2(Math.sqrt(1+e)*Math.sin(E/2),Math.sqrt(1-e)*Math.cos(E/2)),r=p/(1+e*Math.cos(n));return new T.Vector3(r*Math.cos(n),r*Math.sin(n),0)}
-  return{group:g,drag:true,shots:[[0,3,32,5,0,0]],update(t){const v=state(t*.42);sat.position.copy(v);sg.position.copy(v);earth.rotation.y=t*.05}}}
+  const orbit=new T.Group();orbit.position.copy(focus);g.add(orbit);
+  const pts=[];for(let i=0;i<=256;i++){const n=i/256*Math.PI*2;pts.push(new T.Vector3(r*Math.cos(n),r*Math.sin(n),0))}
+  orbit.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:K.ACC})));
+  const sat=K.mesh(new T.SphereGeometry(.15,18,12),K.flat('#FFF1B8'));orbit.add(sat);const sg=K.glow('#FFD36A',1.4);orbit.add(sg);
+  return{group:g,drag:true,shots:[[0,3,26,-5,1,0]],update(t){const phase=t*2*Math.PI/period*200,v=new T.Vector3(r*Math.cos(phase),r*Math.sin(phase),0);sat.position.copy(v);sg.position.copy(v);earth.rotation.y=t*2*Math.PI/86164.0905*200}}}
 </script>
 
 <script type="text/scene" data-name="rocket">
@@ -273,23 +282,29 @@ body.presenter #pv{display:grid;grid-template-columns:2fr 1fr;gap:40px;padding:4
 <script type="text/scene" data-name="atmosphere">
 (K,o)=>{const T=K.THREE,g=new T.Group(),center=new T.Vector3(4,-2,0),earth=K.mesh(new T.SphereGeometry(4.5,64,40),K.std('#244A5F',.8,.03));earth.position.copy(center);g.add(earth);
   const shells=[];[5.5,6.7,8.2].forEach((r,i)=>{const s=new T.Mesh(new T.SphereGeometry(r,40,24),new T.MeshBasicMaterial({color:0x9ed7e6,wireframe:true,transparent:true,opacity:.11-i*.025,depthWrite:false}));s.position.copy(center);g.add(s);shells.push(s)});
-  function cloud(r,n){const p=new Float32Array(n*3);for(let i=0;i<n;i++){const u=K.rnd()*2-1,a=K.rnd()*Math.PI*2,q=Math.sqrt(1-u*u);p.set([center.x+r*q*Math.cos(a),center.y+r*u,center.z+r*q*Math.sin(a)],i*3)}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(p,3));const pts=new T.Points(geo,new T.PointsMaterial({color:0xf4efe6,size:.075,transparent:true,opacity:.65}));g.add(pts);return pts}
-  const clouds=[cloud(5.5,260),cloud(6.7,120),cloud(8.2,45)];
-  const craft=K.mesh(new T.SphereGeometry(.18,16,10),K.flat('#FFC414'));g.add(craft);const trail=K.glow('#FFC414',1.4);g.add(trail);
-  return{group:g,drag:true,shots:[[0,3,26,4,-1,0]],update(t){const a=t*.24,r=7.1,v=new T.Vector3(center.x+r*Math.cos(a),center.y+r*.48*Math.sin(a),center.z+r*.25*Math.sin(a));craft.position.copy(v);trail.position.copy(v);clouds.forEach((c,i)=>c.rotation.y=t*(.015+i*.006));earth.rotation.y=t*.035}}}
+  function cloud(r,n){const p=new Float32Array(n*3);for(let i=0;i<n;i++){const u=K.rnd()*2-1,a=K.rnd()*Math.PI*2,q=Math.sqrt(1-u*u);p.set([r*q*Math.cos(a),r*u,r*q*Math.sin(a)],i*3)}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(p,3));const pts=new T.Points(geo,new T.PointsMaterial({color:0xf4efe6,size:.075,transparent:true,opacity:.65}));pts.position.copy(center);g.add(pts);return pts}
+  const counts=[10,20,30].map(h=>Math.round(500*Math.exp(-h*1000/8500)));
+  const clouds=[cloud(5.5,counts[0]),cloud(6.7,counts[1]),cloud(8.2,counts[2])];
+  const anchors=[10,20,30].map((h,i)=>({obj:g,pos:new T.Vector3(center.x+[5.5,6.7,8.2][i],center.y+1+i*.6,center.z),text:h+' км · ρ/ρ₀ = '+Math.exp(-h*1000/8500).toFixed(3)+' · N = '+counts[i]}));
+  return{group:g,drag:true,shots:[[0,3,32,-5,1,0]],update(t){clouds.forEach((c,i)=>c.rotation.y=t*(.015+i*.006));earth.rotation.y=t*.035}}}
 </script>
 
 <script type="text/scene" data-name="integrator">
-(K,o)=>{const T=K.THREE,g=new T.Group();g.position.x=3;
-  const curve=new T.CatmullRomCurve3([new T.Vector3(-11,-2,0),new T.Vector3(-7,3,0),new T.Vector3(-2,-1,0),new T.Vector3(3,4,0),new T.Vector3(10,0,0)]);
-  g.add(K.mesh(new T.TubeGeometry(curve,180,.075,8,false),K.std(K.ACC,.45,0,{emissive:K.ACC,emissiveIntensity:.35})));
-  const samples=[],cost=[0];for(let i=0;i<=600;i++)samples.push(curve.getPoint(i/600));
-  for(let i=1;i<samples.length;i++){const a=samples[Math.max(0,i-1)],b=samples[i],c=samples[Math.min(samples.length-1,i+1)],curv=c.clone().sub(b).sub(b.clone().sub(a)).length();cost.push(cost[i-1]+1+curv*95)}
-  const marks=[],stems=[];let k=1;for(let n=0;n<=28;n++){const target=cost[cost.length-1]*n/28;while(k<cost.length-1&&cost[k]<target)k++;const p=samples[k];marks.push(p);stems.push(new T.Vector3(p.x,-4.2,0),p)}
+(K,o)=>{const T=K.THREE,g=new T.Group();g.position.set(4,-2,0);
+  const f=y=>[y[1],-y[0]],add=(y,h,terms)=>y.map((v,i)=>v+h*terms.reduce((s,[c,k])=>s+c*k[i],0));
+  const C={a21:1/5,a31:3/40,a32:9/40,a41:44/45,a42:-56/15,a43:32/9,a51:19372/6561,a52:-25360/2187,a53:64448/6561,a54:-212/729,a61:9017/3168,a62:-355/33,a63:46732/5247,a64:49/176,a65:-5103/18656};
+  const B=[35/384,0,500/1113,125/192,-2187/6784,11/84,0],EC=[71/57600,0,-71/16695,71/1920,-17253/339200,22/525,-1/40];
+  function step(y,h){const k=[f(y)];k.push(f(add(y,h,[[.2,k[0]]])));k.push(f(add(y,h,[[C.a31,k[0]],[C.a32,k[1]]])));k.push(f(add(y,h,[[C.a41,k[0]],[C.a42,k[1]],[C.a43,k[2]]])));k.push(f(add(y,h,[[C.a51,k[0]],[C.a52,k[1]],[C.a53,k[2]],[C.a54,k[3]]])));k.push(f(add(y,h,[[C.a61,k[0]],[C.a62,k[1]],[C.a63,k[2]],[C.a64,k[3]],[C.a65,k[4]]])));
+    const yn=y.map((v,i)=>v+h*B.slice(0,6).reduce((s,b,j)=>s+b*k[j][i],0));k.push(f(yn));const err=Math.sqrt(y.reduce((s,v,i)=>{const scale=1e-6+1e-5*Math.max(Math.abs(v),Math.abs(yn[i])),e=h*EC.reduce((q,c,j)=>q+c*k[j][i],0)/scale;return s+e*e},0)/2);return{yn,err}}
+  const accepted=[];let time=0,y=[0,1],h=.5,guard=0;while(time<12&&guard++<200){h=Math.min(h,12-time);const r=step(y,h);if(r.err<=1){time+=h;y=r.yn;accepted.push({t:time,y:y.slice(),h})}h*=Math.min(5,Math.max(.2,.9*Math.pow(Math.max(r.err,1e-12),-.2)))}
+  const project=(t,y)=>new T.Vector3(-7+14*t/12,2.8*y[0]-1,y[1]);
+  const exact=[];for(let i=0;i<=240;i++){const t=12*i/240;exact.push(project(t,[Math.sin(t),Math.cos(t)]))}
+  const curve=new T.CatmullRomCurve3(exact);g.add(K.mesh(new T.TubeGeometry(curve,240,.065,8,false),K.std(K.ACC,.45,0,{emissive:K.ACC,emissiveIntensity:.3})));
+  const stems=[],dots=[];accepted.forEach((a,i)=>{const p=project(a.t,a.y);stems.push(new T.Vector3(p.x,-4.2,0),p);const d=K.mesh(new T.SphereGeometry(.14,12,8),K.flat('#F4EFE6'));d.position.copy(p);g.add(d);dots.push(d)});
   g.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(stems),new T.LineBasicMaterial({color:0x65717e,transparent:true,opacity:.5})));
-  const dots=marks.map((p,i)=>{const d=K.mesh(new T.SphereGeometry(i%7===0?.19:.12,12,8),K.flat(i%7===0?'#FFC414':'#F4EFE6'));d.position.copy(p);g.add(d);return d});
-  const cursor=K.glow('#FFC414',1.8);g.add(cursor);
-  return{group:g,drag:true,shots:[[0,2,27,2,0,0]],update(t){const idx=Math.floor(t*2)%dots.length;cursor.position.copy(dots[idx].position);dots.forEach((d,i)=>d.scale.setScalar(i===idx?1.8:1))}}}
+  const cursor=K.glow('#FFC414',1.6);g.add(cursor);
+  const maxError=Math.max(...accepted.map(a=>Math.abs(a.y[0]-Math.sin(a.t))));
+  return{group:g,drag:true,anchors:[{obj:g,pos:new T.Vector3(-6,2,0),text:accepted.length+' шагов · max|Δx| = '+maxError.toExponential(1),hot:true}],shots:[[0,2,30,-3,-1,0]],update(t){const idx=dots.length?Math.floor((Number.isFinite(t)?Math.max(0,t):0)*2)%dots.length:-1;if(idx>=0)cursor.position.copy(dots[idx].position);dots.forEach((d,i)=>d.scale.setScalar(i===idx?1.8:1))}}}
 </script>
 
 <script type="text/scene" data-name="optimizer">
@@ -304,15 +319,15 @@ body.presenter #pv{display:grid;grid-template-columns:2fr 1fr;gap:40px;padding:4
 </script>
 
 <script type="text/scene" data-name="molniya">
-(K,o)=>{const T=K.THREE,g=new T.Group(),focus=new T.Vector3(4,-1,0),R=2.2,rp=R*(6371+600)/6371,ra=R*(6371+39781.5)/6371,a=(rp+ra)/2,e=(ra-rp)/(ra+rp),p=a*(1-e*e);
+(K,o)=>{const T=K.THREE,g=new T.Group(),focus=new T.Vector3(4,-1,0),R=2.2,rp=R*(6371+600)/6371,a=R*26561.762430/6371,e=1-rp/a;
   const earth=K.mesh(new T.SphereGeometry(R,64,40),K.std('#315B78',.76,.05));earth.position.copy(focus);g.add(earth);
   const equator=new T.Mesh(new T.TorusGeometry(R*1.04,.018,6,96),new T.MeshBasicMaterial({color:0x89a8b8,transparent:true,opacity:.55}));equator.rotation.x=Math.PI/2;equator.position.copy(focus);g.add(equator);
-  const orbit=new T.Group();orbit.position.copy(focus);orbit.rotation.x=63.4349488*Math.PI/180;g.add(orbit);
-  const pts=[];for(let i=0;i<=420;i++){const n=i/420*Math.PI*2,r=p/(1+e*Math.cos(n));pts.push(new T.Vector3(r*Math.cos(n),r*Math.sin(n),0))}
+  const orbit=new T.Group();orbit.position.copy(focus);orbit.rotation.x=63.4349488*Math.PI/180;orbit.rotation.z=270*Math.PI/180;g.add(orbit);
+  const pts=[];for(let i=0;i<=420;i++){const E=i/420*Math.PI*2,n=2*Math.atan2(Math.sqrt(1+e)*Math.sin(E/2),Math.sqrt(1-e)*Math.cos(E/2)),r=a*(1-e*Math.cos(E));pts.push(new T.Vector3(r*Math.cos(n),r*Math.sin(n),0))}
   orbit.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:K.ACC})));
   const sat=K.mesh(new T.SphereGeometry(.16,16,10),K.flat('#FFF1B8'));orbit.add(sat);const glow=K.glow('#FFD36A',1.3);orbit.add(glow);
-  function state(M){let E=M;for(let j=0;j<7;j++)E=M+e*Math.sin(E);const n=2*Math.atan2(Math.sqrt(1+e)*Math.sin(E/2),Math.sqrt(1-e)*Math.cos(E/2)),r=p/(1+e*Math.cos(n));return new T.Vector3(r*Math.cos(n),r*Math.sin(n),0)}
-  return{group:g,drag:true,shots:[[0,4,31,5,1,0]],update(t){const v=state(t*.22);sat.position.copy(v);glow.position.copy(v);earth.rotation.y=t*.035}}}
+  function state(M){let E=M+e*Math.sin(M)*(1+e*Math.cos(M));for(let j=0;j<6;j++){const f=E-e*Math.sin(E)-M,fp=1-e*Math.cos(E);E-=f/fp;if(Math.abs(f)<1e-12)break}const n=2*Math.atan2(Math.sqrt(1+e)*Math.sin(E/2),Math.sqrt(1-e)*Math.cos(E/2)),r=a*(1-e*Math.cos(E));return new T.Vector3(r*Math.cos(n),r*Math.sin(n),0)}
+  return{group:g,drag:true,anchors:[{obj:g,pos:new T.Vector3(8,4,0),text:'i = 63,4349° · ω = 270°'}],shots:[[0,5,45,-6,1,0]],update(t){const v=state(t*2*Math.PI/43082.04525*1000);sat.position.copy(v);glow.position.copy(v);earth.rotation.y=t*2*Math.PI/86164.0905*1000}}}
 </script>
 
 <script type="text/scene" data-name="architecture">
@@ -437,11 +452,11 @@ function stopTimeline(silent){cueState.running=false;cancelAnimationFrame(cueSta
   if(cueState.voice){cueState.voice.pause();cueState.voice.currentTime=0}
   if(cueState.bgm){cueState.bgm.pause();cueState.bgm.currentTime=0}
   const bar=$('#cuebar');if(bar)bar.classList.remove('on');setCaption('');syncReveals(false);
-  if(!silent)toast('自动播放 关')}
+  if(!silent)toast('Автопрокрутка: выкл.')}
 function startTimeline(){unlock();if(world&&world.warmup)world.warmup();cueState.running=true;cueState.idx=-1;cueState.t=0;cueState.t0=performance.now();
   if(TIMELINE.audio){if(!cueState.voice)cueState.voice=new Audio(TIMELINE.audio);cueState.voice.muted=muted;cueState.voice.currentTime=0;cueState.voice.play().catch(()=>{})}
   if(TIMELINE.bgm){if(!cueState.bgm)cueState.bgm=new Audio(TIMELINE.bgm);cueState.bgm.loop=true;cueState.bgm.volume=TIMELINE.bgmGain;cueState.bgm.muted=muted;cueState.bgm.currentTime=0;cueState.bgm.play().catch(()=>{})}
-  toast(TIMELINE.audio?'音画同步播放 开':'节拍时间轴播放 开');
+  toast(TIMELINE.audio?'Автопрокрутка: вкл.':'Воспроизведение: вкл.');
   const loop=()=>{if(!cueState.running)return;
     const t=cueState.voice&&!cueState.voice.paused&&isFinite(cueState.voice.currentTime)?cueState.voice.currentTime:(performance.now()-cueState.t0)/1000;
     cueState.t=t;applyCueAt(t,false);
@@ -453,7 +468,7 @@ function startTimeline(){unlock();if(world&&world.warmup)world.warmup();cueState
 function toast(t,ms=2200){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,ms)}
 function setAuto(on){clearTimeout(auto);auto=null;
   if(TIMELINE.fromCues){if(on)startTimeline();else stopTimeline(false);return}
-  if(!on)return toast('自动播放 关');toast('自动播放 开');
+  if(!on)return toast('Автопрокрутка: выкл.');toast('Автопрокрутка: вкл.');
   const run=()=>{auto=setTimeout(()=>{if(cur===slides.length-1&&beat===slides[cur]._beats-1)return setAuto(false);next();run()},(+(slides[cur].dataset.dwell||6))*1000)};run()}
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;unlock();
   if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();if(!e.repeat){if(cueState.running)stopTimeline(true);next()}}
@@ -461,7 +476,7 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=
   else if(k==='Home')go(0);else if(k==='End')go(slides.length-1);
   else if(k==='o'||k==='O'||k==='Escape')ov(k==='Escape'?false:undefined);
   else if(k==='a'||k==='A')setAuto(!(auto||cueState.running));
-  else if(k==='m'||k==='M'){muted=!muted;if(cueState.voice)cueState.voice.muted=muted;if(cueState.bgm)cueState.bgm.muted=muted;toast(muted?'声音 关':'声音 开')}
+  else if(k==='m'||k==='M'){muted=!muted;if(cueState.voice)cueState.voice.muted=muted;if(cueState.bgm)cueState.bgm.muted=muted;toast(muted?'Звук: выкл.':'Звук: вкл.')}
   else if(k==='p'||k==='P'){if(!RECORD)open(location.pathname+'?presenter#'+(cur+1)+(beat?'.'+beat:''),'carl3dppt-presenter','width=1200,height=760')}
   else if(k==='f'||k==='F')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
   else if(k==='b'||k==='B'){const b=$('#blank');b.style.display=b.style.display==='block'?'none':'block'}});
@@ -500,7 +515,7 @@ else if(RECORD){let recT=0;world&&world.warmup&&world.warmup();applyCueAt(0,true
   window.__seek=tSec=>{const targetT=Math.max(0,+tSec||0);applyCueAt(targetT,true);const dtTot=Math.max(0,targetT-recT);recT=targetT;cueState.t=targetT;
     if(world){world.advance(dtTot)}return{t:targetT,slide:cur+1,beat,cue:cueState.name,focus:cueState.focus,caption:cueState.caption,revealed:[...cueState.revealed]}};
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));window.__ready=true}
-else if(!PRESENTER)setTimeout(()=>toast(TIMELINE.fromCues?'← → 翻页 · A 音画同步播放 · O 总览 · P 讲稿 · F 全屏 · M 声音':'← → 翻页 · A 自动播放 · O 总览 · P 讲稿 · F 全屏 · M 声音',4200),600);
+else if(!PRESENTER)setTimeout(()=>toast(TIMELINE.fromCues?'← → слайды · A автопрокрутка · O обзор · P заметки · F fullscreen · M звук':'← → слайды · A автопрокрутка · O обзор · P заметки · F fullscreen · M звук',4200),600);
 
 async function initWorld(){
   let THREE,threeUrl=null,gltfLoaderPromise=null;const src=$('#three-src').textContent;

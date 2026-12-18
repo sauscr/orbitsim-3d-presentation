@@ -16,5 +16,6 @@ require(!/(?:src|href)="https?:\/\//i.test(html),'External src/href resource fou
 require(!/<script[^>]+src=/i.test(html),'External script tag found');
 require(fs.statSync(file).size<3*1024*1024,'Deck exceeds 3 MiB lightweight budget');
 require(html.includes('576 пусков'),'Optimization fact missing');
-require(html.includes('Схема алгоритма, не карта результатов'),'Honesty label missing');
+for(const fact of ['v = √(μ/r) = 7,79 км/с','N(10/20/30 км) = 154 / 48 / 15','x″ + x = 0','maxError','63,4349°','Δv_spent','J₂ аналитически, не в интегрируемых силах'])require(html.includes(fact),'Scientific fact missing: '+fact);
+require(html.includes('схема алгоритма, не карта результатов'),'Honesty label missing');
 console.log(JSON.stringify({status:'PASS',slides:9,bytes:fs.statSync(file).size,externalResources:0,mobileControls:true}));
