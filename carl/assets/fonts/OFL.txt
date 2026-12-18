@@ -1,0 +1,2 @@
+Unbounded (NORD ID), Geist and Geist Mono (Vercel) are licensed under the SIL Open Font License 1.1: https://openfontlicense.org
+Subset: latin, from Google Fonts. Chinese text falls back to system PingFang SC / Noto Sans SC.

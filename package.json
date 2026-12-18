@@ -1,0 +1,13 @@
+{
+  "name": "orbitsim-3d-presentation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assemble": "node scripts/assemble.mjs",
+    "build": "npm run assemble && node carl/scripts/build.mjs deck.src.html dist/index.html && node scripts/validate.mjs",
+    "test": "node scripts/validate.mjs",
+    "test:carl": "node carl/scripts/selftest.mjs",
+    "shots": "node carl/scripts/shoot.mjs dist/index.html shots"
+  }
+}
